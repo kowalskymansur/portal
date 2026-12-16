@@ -1569,8 +1569,8 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
                 </div>
                 <div class="form-group">
                   <label for="mat-request-number">Requisição</label>
-                  <input class="form-control" id="mat-request-number" type="text" inputmode="numeric" autocomplete="off" maxlength="7" pattern="[0-9]{7}" placeholder="7 dígitos" required aria-describedby="mat-request-number-help">
-                  <small id="mat-request-number-help" style="color:var(--text-dim);">Informe exatamente sete números.</small>
+                  <input class="form-control" style="text-transform:uppercase;" id="mat-request-number" type="text" inputmode="text" autocomplete="off" maxlength="20" pattern="[A-Za-z0-9]+" placeholder="Letras e/ou números" required aria-describedby="mat-request-number-help">
+                  <small id="mat-request-number-help" style="color:var(--text-dim);">Informe o código da requisição usando letras e/ou números.</small>
                 </div>
                 <div class="request-preview-heading">
                   <strong>Prévia do e-mail</strong>
@@ -1888,6 +1888,7 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
           <!-- Manutenção Programada -->
           <div class="card" style="margin:0;border-left:3px solid var(--success);" data-form="manutencao">
             <h3 style="margin-bottom:14px;font-size:1.05rem;color:var(--success);">Manutenção Programada</h3>
+            <div class="form-group"><label>Evento *</label><input type="text" class="form-control" data-f="evento" placeholder="Nome do evento"></div>
             <div class="form-group"><label>Afeta clientes? *</label>
               <select class="form-control" data-f="afetaClientes">
                 <option value="Sim">Sim</option>
@@ -1896,15 +1897,16 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
             </div>
             <div class="form-group"><label>Área Afetada *</label><textarea class="form-control" data-f="areaAfetada" rows="2"></textarea></div>
             <div class="form-group"><label>Data * (AAAA-MM-DD)</label><input type="date" class="form-control" data-f="data"></div>
-            <div class="form-group"><label>Tempo total da manutenção * (HH:mm)</label><input type="text" class="form-control" data-f="tempoTotal" placeholder="01:30"></div>
-            <div class="form-group"><label>Tempo inicial da indisponibilidade *</label><input type="text" class="form-control" data-f="tempoInicial" placeholder="08:00"></div>
-            <div class="form-group"><label>Tempo final da indisponibilidade *</label><input type="text" class="form-control" data-f="tempoFinal" placeholder="09:30"></div>
-            <div class="form-group"><label>Equipe responsável *</label><input type="text" class="form-control" data-f="equipeResponsavel"></div>
+            <div class="form-group"><label>Tempo total da manutenção * (HH:mm)</label><input type="text" class="form-control" data-f="tempoTotal" placeholder="01:30" inputmode="numeric" maxlength="5"></div>
+            <div class="form-group"><label>Tempo inicial da indisponibilidade *</label><input type="text" class="form-control" data-f="tempoInicial" placeholder="08:00" inputmode="numeric" maxlength="5"></div>
+            <div class="form-group"><label>Tempo final da indisponibilidade *</label><input type="text" class="form-control" data-f="tempoFinal" placeholder="09:30" inputmode="numeric" maxlength="5" readonly aria-readonly="true" title="Calculado automaticamente pelo tempo total e pelo início"></div>
+            <div class="form-group"><label>Equipe responsável *</label><input type="text" class="form-control" data-f="equipeResponsavel" value="Redes Externas"></div>
             <div class="form-group"><label>Descrição do Serviço *</label><textarea class="form-control" data-f="descricaoServico" rows="2"></textarea></div>
             <div class="form-group"><label>Observação</label><textarea class="form-control" data-f="observacao" rows="2"></textarea></div>
             <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-success btn-sm form-copiar">Gerar / Copiar</button>
               <button type="button" class="btn btn-primary btn-sm form-whatsapp">WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm form-email">E-mail</button>
               <button type="button" class="btn btn-ghost btn-sm form-limpar">Limpar</button>
             </div>
           </div>
@@ -3462,15 +3464,15 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
     const subjectEl = $('#mat-request-subject');
     const btn = $('#mat-open-email');
     const prefixo = tipo === 'devolucao' ? 'Devolução de material' : 'Solicitação de material';
-    const suffix = /^\d{7}$/.test(numero) ? ` - Requisição Nº: ${numero}` : '';
+    const suffix = numero ? ` - Requisição Nº: ${numero}` : '';
     const subject = tecnico ? `${prefixo} - ${tecnico}${suffix}` : `${prefixo} -`;
     if (subjectEl) subjectEl.textContent = `Assunto: ${subject}`;
     if (!preview) return;
 
-    const pronto = !!tecnico && /^\d{7}$/.test(numero) && !!tipo && materiaisSolicitacao.size > 0;
+    const pronto = !!tecnico && /^[A-Za-z0-9]+$/.test(numero) && !!tipo && materiaisSolicitacao.size > 0;
     if (btn) btn.disabled = !pronto;
     if (!tecnico) { preview.textContent = 'Selecione um técnico.'; return; }
-    if (!/^\d{7}$/.test(numero)) { preview.textContent = 'Informe uma Requisição com exatamente sete números.'; return; }
+    if (!/^[A-Za-z0-9]+$/.test(numero)) { preview.textContent = 'Informe uma Requisição usando apenas letras e números.'; return; }
     if (!tipo) { preview.textContent = 'Selecione Requisição ou Devolução.'; return; }
     if (!materiaisSolicitacao.size) { preview.textContent = 'Adicione itens à solicitação.'; return; }
 
@@ -3490,9 +3492,9 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
     const tecnico = $('#mat-request-technician')?.value || '';
     const numero = obterNumeroRequisicaoMateriais();
     const tipo = obterTipoSolicitacaoMateriais();
-    if (!tecnico || !/^\d{7}$/.test(numero) || !tipo || !materiaisSolicitacao.size) {
+    if (!tecnico || !/^[A-Za-z0-9]+$/.test(numero) || !tipo || !materiaisSolicitacao.size) {
       atualizarPreviewSolicitacaoMateriais();
-      return toast('Informe o técnico, uma Requisição de sete dígitos, o tipo de e-mail e os itens.', 'error');
+      return toast('Informe o técnico, uma Requisição com letras e/ou números, o tipo de e-mail e os itens.', 'error');
     }
     const prefixo = tipo === 'devolucao' ? 'Devolução de material' : 'Solicitação de material';
     const subject = `${prefixo} - ${tecnico} - Requisição Nº: ${numero}`;
@@ -4707,7 +4709,48 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
 	    $$('#page-formularios [data-f="chegada"]').forEach(el => {
 	      if (!el.value) el.value = agora;
 	    });
+    $$('#page-formularios [data-form="manutencao"] [data-f="equipeResponsavel"]').forEach(el => {
+      if (!el.value) el.value = 'Redes Externas';
+    });
 	  }
+
+  function formatarEntradaHHMM(valor) {
+    const digitos = String(valor || '').replace(/\D/g, '').slice(0, 4);
+    if (digitos.length <= 2) return digitos;
+    return `${digitos.slice(0, 2)}:${digitos.slice(2)}`;
+  }
+
+  function minutosHHMM(valor, permitirHorasLongas = false) {
+    const match = String(valor || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return null;
+    const horas = Number(match[1]);
+    const minutos = Number(match[2]);
+    if (minutos > 59 || (!permitirHorasLongas && horas > 23)) return null;
+    return horas * 60 + minutos;
+  }
+
+  function hhmmPorMinutos(total) {
+    const normalizado = ((total % 1440) + 1440) % 1440;
+    const horas = String(Math.floor(normalizado / 60)).padStart(2, '0');
+    const minutos = String(normalizado % 60).padStart(2, '0');
+    return `${horas}:${minutos}`;
+  }
+
+  function saudacaoPorHorario(data = new Date()) {
+    const hora = data.getHours();
+    if (hora < 12) return 'Bom Dia';
+    if (hora < 18) return 'Bom Tarde';
+    return 'Bom Noite';
+  }
+
+  function atualizarTempoFinalManutencao(card) {
+    if (!card || card.dataset.form !== 'manutencao') return;
+    const total = minutosHHMM(formVal(card, 'tempoTotal'), true);
+    const inicial = minutosHHMM(formVal(card, 'tempoInicial'));
+    const final = card.querySelector('[data-f="tempoFinal"]');
+    if (final && total !== null && inicial !== null) final.value = hhmmPorMinutos(inicial + total);
+    else if (final) final.value = '';
+  }
 
   function formVal(card, key) {
     return (card.querySelector(`[data-f="${key}"]`)?.value || '').trim();
@@ -4824,6 +4867,7 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
     }
 
     if (tipo === 'manutencao') {
+      const evento = formVal(card, 'evento');
       const afetaClientes = formVal(card, 'afetaClientes');
       const areaAfetada = formVal(card, 'areaAfetada');
       const data = formVal(card, 'data');
@@ -4833,10 +4877,11 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
       const equipeResponsavel = formVal(card, 'equipeResponsavel');
       const descricaoServico = formVal(card, 'descricaoServico');
       const observacao = formVal(card, 'observacao');
-      if (!areaAfetada || !data || !tempoTotal || !tempoInicial || !tempoFinal || !equipeResponsavel || !descricaoServico) {
+      if (!evento || !areaAfetada || !data || !tempoTotal || !tempoInicial || !tempoFinal || !equipeResponsavel || !descricaoServico) {
         toast('Preencha os campos obrigatórios da manutenção', 'error'); return null;
       }
       let texto = `*MANUTENÇÃO PROGRAMADA*\n\n` +
+        `*Evento:* ${evento}\n` +
         `*Afeta clientes?* ${afetaClientes}\n` +
         `*Área Afetada:* ${areaAfetada}\n` +
         `*Data:* ${formatarDataISOParaBR(data)}\n` +
@@ -4947,6 +4992,23 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
         salvarDraftsFormularios();
       });
     });
+    $$('#page-formularios .form-email').forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const card = btn.closest('[data-form]');
+        const txt = gerarTextoDoCard(card);
+        if (!txt) return;
+        const data = formVal(card, 'data');
+        const area = formVal(card, 'areaAfetada');
+        const evento = formVal(card, 'evento');
+        const dataBR = data ? formatarDataISOParaBR(data) : '';
+        const subject = `Manutenção Programada - ${area || '—'} - ${dataBR || '—'} - Evento: ${evento || '—'}`;
+        const body = `${saudacaoPorHorario()},\n\nFavor abrir janela de manutenção:\n\n${txt}`;
+        window.location.href = `mailto:noc@sodobrasil.net.br?cc=construcao@sodobrasil.net.br&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        salvarDraftsFormularios();
+      });
+    });
     $$('#page-formularios .form-atualizar-hora').forEach(btn => {
       if (btn.dataset.bound) return;
       btn.dataset.bound = '1';
@@ -4978,6 +5040,26 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
       });
       card.addEventListener('change', () => setTimeout(salvarDraftsFormularios, 100));
     });
+    $$('#page-formularios [data-form="manutencao"] [data-f="tempoTotal"], #page-formularios [data-form="manutencao"] [data-f="tempoInicial"]').forEach(input => {
+      input.addEventListener('input', () => {
+        input.value = formatarEntradaHHMM(input.value);
+        atualizarTempoFinalManutencao(input.closest('[data-form]'));
+        salvarDraftsFormularios();
+      });
+      input.addEventListener('blur', () => {
+        input.value = formatarEntradaHHMM(input.value);
+        atualizarTempoFinalManutencao(input.closest('[data-form]'));
+        salvarDraftsFormularios();
+      });
+    });
+    const manutencao = $('#page-formularios [data-form="manutencao"]');
+    if (manutencao) {
+      ['tempoTotal', 'tempoInicial'].forEach(key => {
+        const input = manutencao.querySelector(`[data-f="${key}"]`);
+        if (input) input.value = formatarEntradaHHMM(input.value);
+      });
+      atualizarTempoFinalManutencao(manutencao);
+    }
   }
 
   // ---- Perfil ----
@@ -5143,8 +5225,8 @@ body.light .nav-item.active { box-shadow: inset 2px 0 0 var(--accent); }
     $('#mat-request-technician')?.addEventListener('change', atualizarPreviewSolicitacaoMateriais);
     $('#mat-request-number')?.addEventListener('input', (event) => {
       const input = event.currentTarget;
-      input.value = input.value.replace(/\D/g, '').slice(0, 7);
-      input.setCustomValidity(input.value.length === 7 ? '' : 'Informe exatamente sete números.');
+      input.value = input.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20).toUpperCase();
+      input.setCustomValidity(input.value ? '' : 'Informe letras e/ou números.');
       atualizarPreviewSolicitacaoMateriais();
     });
     $$('input[name="mat-request-type"]').forEach(radio => radio.addEventListener('change', atualizarPreviewSolicitacaoMateriais));
